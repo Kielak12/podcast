@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>O nas – Podcast Weekend</title>
+  <meta name="description" content="Wypożyczalnia sprzętu podcastowego na weekend – gotowe zestawy i wsparcie." />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/logo.svg" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <a class="brand" href="index.html" aria-label="Strona główna">
+      <img src="assets/logo.svg" alt="" width="40" height="40"/>
+      <span class="name">Podcast Weekend</span>
+    </a>
+    <nav>
+      <div class="links">
+        <a href="index.html">Start</a>
+        <a href="o-nas.html">O nas</a>
+        <a href="oferta.html">Oferta</a>
+        <a href="cennik.html">Cennik</a>
+        <a href="instrukcja.html">Instrukcja</a>
+        <a href="blog.html">Blog</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a class="cta" href="rezerwuj.html">Zarezerwuj</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<section class='section'><div class='container card'><h1>O nas</h1><p>Od 2025 pomagamy nagrać pierwszy odcinek w kilkanaście minut. Prosto i bez inwestycji.</p></div></section>
+<footer class="footer">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:1rem;align-items:center">
+      <div>
+        <strong>🎙️ Podcast Weekend</strong><br/>
+        ul. Nowoczesna 12, 00-123 Warszawa<br/>
+        tel. +48 500 123 456 · <a href="mailto:kontakt@podcastweekend.pl">kontakt@podcastweekend.pl</a>
+      </div>
+      <form id="newsletter-form" class="card" style="background:#12122e;color:#fff;border-color:#2a2a4d">
+        <h3 style="margin:0 0 .4rem">Newsletter</h3>
+        <p style="opacity:.9;margin:.2rem 0 1rem">Porady podcastowe raz w tygodniu.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <input required type="email" placeholder="Twój e-mail" style="flex:1; background:#1a1a3d; border:1px solid #2e2e68; color:#fff">
+          <button class="btn btn-primary" type="submit">Zapisz się</button>
+        </div>
+      </form>
+    </div>
+    <p style="margin:.8rem 0 0; font-size:.9rem; opacity:.8">© <span data-year></span> Podcast Weekend.</p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

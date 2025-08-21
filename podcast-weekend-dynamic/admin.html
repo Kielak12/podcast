@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel admina – Podcast Weekend</title>
+  <meta name="description" content="Wypożyczalnia sprzętu podcastowego na weekend – gotowe zestawy i wsparcie." />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/logo.svg" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <a class="brand" href="index.html" aria-label="Strona główna">
+      <img src="assets/logo.svg" alt="" width="40" height="40"/>
+      <span class="name">Podcast Weekend</span>
+    </a>
+    <nav>
+      <div class="links">
+        <a href="index.html">Start</a>
+        <a href="o-nas.html">O nas</a>
+        <a href="oferta.html">Oferta</a>
+        <a href="cennik.html">Cennik</a>
+        <a href="instrukcja.html">Instrukcja</a>
+        <a href="blog.html">Blog</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a class="cta" href="rezerwuj.html">Zarezerwuj</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h1>Panel admina</h1>
+    <div class="card">
+      <div id="login-box" style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+        <div>
+          <label>Login</label>
+          <input id="u" placeholder="admin (domyślnie 123)">
+        </div>
+        <div>
+          <label>Hasło</label>
+          <input id="p" type="password" placeholder="hasło (domyślnie 123)">
+        </div>
+        <div class="full">
+          <button class="btn btn-primary" id="login-btn">Zaloguj</button>
+          <span style="margin-left:.6rem;opacity:.75">Dane ustaw w zmiennych środowiskowych Pages: ADMIN_USER / ADMIN_PASS.</span>
+        </div>
+      </div>
+      <div id="editor" style="display:none">
+        <h3>Dodaj artykuł</h3>
+        <div class="form">
+          <div class="full">
+            <label>Obraz do okienka (URL)</label>
+            <input id="img" placeholder="https://... lub assets/cover2.svg">
+          </div>
+          <div class="full">
+            <label>Tytuł (widoczny na okienku)</label>
+            <input id="title">
+          </div>
+          <div class="full">
+            <label>Nagłówek (lead / opis)</label>
+            <input id="header">
+          </div>
+          <div class="full">
+            <label>Treść artykułu (wklejany HTML/tekst)</label>
+            <textarea id="content" rows="12" placeholder="Wklej treść..."></textarea>
+          </div>
+          <div class="full">
+            <button class="btn btn-primary" id="save">Zapisz artykuł</button>
+          </div>
+        </div>
+        <hr/>
+        <h3>Twoje artykuły</h3>
+        <div id="list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+let authHeader = '';
+function renderList(items){
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  items.forEach(p => {
+    const row = document.createElement('div');
+    row.style.margin = '.5rem 0';
+    row.innerHTML = `<strong>${p.title}</strong> — <a href="post.html?id=${encodeURIComponent(p.id)}" target="_blank">podgląd</a>`;
+    list.appendChild(row);
+  });
+}
+async function loadPosts(){
+  const res = await fetch('/api/posts', { headers: { 'Authorization': authHeader }});
+  if (!res.ok) return;
+  const data = await res.json();
+  renderList(data.items);
+}
+document.getElementById('login-btn').addEventListener('click', async () => {
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value.trim();
+  authHeader = 'Basic ' + btoa(u + ':' + p);
+  // Try listing posts to verify
+  const ok = await fetch('/api/posts', { headers: { 'Authorization': authHeader }});
+  if (ok.status === 401){ alert('Błędne dane logowania.'); return; }
+  document.getElementById('login-box').style.display='none';
+  document.getElementById('editor').style.display='block';
+  loadPosts();
+});
+document.getElementById('save').addEventListener('click', async () => {
+  const body = {
+    title: document.getElementById('title').value,
+    header: document.getElementById('header').value,
+    image: document.getElementById('img').value || 'assets/cover2.svg',
+    content: document.getElementById('content').value
+  };
+  // Strip inline styles in content before sending (prevent font/size overrides)
+  const tmp = document.createElement('div');
+  tmp.innerHTML = body.content;
+  tmp.querySelectorAll('[style]').forEach(el => el.removeAttribute('style'));
+  body.content = tmp.innerHTML;
+  const res = await fetch('/api/posts', {
+    method:'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': authHeader },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok){ alert('Błąd zapisu'); return; }
+  document.getElementById('title').value = '';
+  document.getElementById('header').value = '';
+  document.getElementById('img').value = '';
+  document.getElementById('content').value = '';
+  await loadPosts();
+  alert('Zapisano');
+});
+</script>
+
+<footer class="footer">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:1rem;align-items:center">
+      <div>
+        <strong>🎙️ Podcast Weekend</strong><br/>
+        ul. Nowoczesna 12, 00-123 Warszawa<br/>
+        tel. +48 500 123 456 · <a href="mailto:kontakt@podcastweekend.pl">kontakt@podcastweekend.pl</a>
+      </div>
+      <form id="newsletter-form" class="card" style="background:#12122e;color:#fff;border-color:#2a2a4d">
+        <h3 style="margin:0 0 .4rem">Newsletter</h3>
+        <p style="opacity:.9;margin:.2rem 0 1rem">Porady podcastowe raz w tygodniu.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <input required type="email" placeholder="Twój e-mail" style="flex:1; background:#1a1a3d; border:1px solid #2e2e68; color:#fff">
+          <button class="btn btn-primary" type="submit">Zapisz się</button>
+        </div>
+      </form>
+    </div>
+    <p style="margin:.8rem 0 0; font-size:.9rem; opacity:.8">© <span data-year></span> Podcast Weekend.</p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
